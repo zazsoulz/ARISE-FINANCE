@@ -160,7 +160,7 @@ The highest-value remaining work is now operational beta verification, final sha
 - ✅ Browser runtime is fenced from direct legacy Supabase-table access.
 - ✅ Standalone preview is assembled from the canonical runtime manifest rather than a divergent loader.
 - ✅ Canonical screen implementation modules are external to the compatibility shell for Topbar, Navigation, Home, Income, Goals, History, Analytics and Settings.
-- 🟡 `app-shell.html` still contains a legacy compatibility `render()` dispatcher and references to global `renderTopbar()`, `renderNav()` and the page render functions. The implementation bodies are not defined in this shell, but the dispatcher/wiring has not been physically removed; do not report full shell retirement until a source-level guard proves it.
+- 🟡 `app-shell.html` still contains a legacy compatibility `render()` dispatcher and references to global `renderTopbar()`, `renderNav()` and the page render functions. Legacy renderer bodies and supporting helpers are still defined in this shell; external modules replace or wrap selected globals, but the complete per-function ownership map has not been proven. The dispatcher/wiring has not been physically removed; do not report full shell retirement until a source-level guard proves the dependency boundary.
 - 🟡 The primary-screen retirement registry and dispatcher relationship require a fresh ownership trace before further deletion. Runtime replacement alone is not evidence of physical source removal.
 - ✅ Product/category Settings decoration no longer wraps a legacy renderer and is composed explicitly through canonical `settings-ui.js` enhancers.
 - ✅ Shared navigation/profile-switch helpers live in `navigation-compat.js`.
