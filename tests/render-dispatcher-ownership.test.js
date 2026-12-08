@@ -37,7 +37,7 @@ test('each canonical screen renderer has an explicit module provider',()=>{
   assert.match(settings,/root\.renderSettings\s*=\s*renderSettings/,'settings-ui.js must provide renderSettings');
 
   for(const name of ['renderHome','renderHistory','renderIncome','renderGoals','renderAnalytics','renderSettings','renderTopbar','renderNav']){
-    assert.match(product,new RegExp(`wrap\\(${JSON.stringify(name)}\\s*,`)|root\\.${name}\\s*=\\s*function`),`product-ui.js must retain its documented enhancement/wrapper for ${name}`);
+    assert.match(product,new RegExp(`(?:wrap\\(${JSON.stringify(name)}\\s*,|root\\.${name}\\s*=\\s*function)`),`product-ui.js must retain its documented enhancement/wrapper for ${name}`);
   }
 });
 
