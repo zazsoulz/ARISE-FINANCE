@@ -1,0 +1,59 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+
+const read=name=>fs.readFileSync(name,'utf8');
+const shell=read('app-shell.html');
+const loader=read('index.html');
+const bootstrap=read('financial-bootstrap.js');
+const navigation=read('navigation-compat.js');
+const arise=read('arise-v3.js');
+const analytics=read('analytics-ui.js');
+const settings=read('settings-ui.js');
+const product=read('product-ui.js');
+const auth=read('auth-ui.js');
+
+const indexOfSource=source=>loader.indexOf(`./${source}`);
+
+test('compatibility dispatcher remains explicit while screen renderers have external owners',()=>{
+  assert.match(shell,/function\s+render\s*\(/,'shell dispatcher is an intentional remaining compatibility boundary');
+  for(const name of ['renderTopbar','renderNav','renderHome','renderIncome','renderGoals','renderHistory','renderAnalytics','renderSettings']){
+    assert.doesNotMatch(shell,new RegExp(`function\\s+${name}\\s*\\(`),`${name} body must remain outside app-shell.html`);
+  }
+
+  for(const page of ['home','income','expenses','goals','history','analytics','settings']){
+    assert.match(shell,new RegExp(`\\b${page}:\\s*render[A-Za-z]+\\b`),`dispatcher page mapping missing: ${page}`);
+  }
+  assert.match(shell,/\$\{renderTopbar\(\)\}/,'dispatcher template must retain topbar contract');
+  assert.match(shell,/\$\{renderNav\(\)\}/,'dispatcher template must retain navigation contract');
+  assert.match(shell,/bindNav\(\)/,'dispatcher must bind the canonical navigation helper');
+});
+
+test('each canonical screen renderer has an explicit module provider',()=>{
+  for(const name of ['renderTopbar','renderNav','renderHome','renderIncome','renderGoals','renderHistory']){
+    assert.match(arise,new RegExp(`root\\.${name}\\s*=\\s*function\\s*\\(`),`arise-v3.js must provide ${name}`);
+  }
+  assert.match(analytics,/root\.renderAnalytics\s*=\s*function\s*\(/,'analytics-ui.js must provide renderAnalytics');
+  assert.match(settings,/root\.renderSettings\s*=\s*renderSettings/,'settings-ui.js must provide renderSettings');
+
+  for(const name of ['renderHome','renderHistory','renderIncome','renderGoals','renderAnalytics','renderSettings','renderTopbar','renderNav']){
+    assert.match(product,new RegExp(`(?:wrap\\(${JSON.stringify(name)}\\s*,|root\\.${name}\\s*=\\s*function)`),`product-ui.js must retain its documented enhancement/wrapper for ${name}`);
+  }
+});
+
+test('all renderer providers and enhancers load before financial bootstrap',()=>{
+  const ordered=['navigation-compat.js','arise-v3.js','analytics-ui.js','settings-ui.js','product-ui.js','financial-bootstrap.js'];
+  const positions=ordered.map(indexOfSource);
+  for(let i=0;i<ordered.length;i++){
+    assert.ok(positions[i]>=0,`${ordered[i]} missing from production loader`);
+    if(i>0)assert.ok(positions[i]>positions[i-1],`${ordered[i]} must load after ${ordered[i-1]}`);
+  }
+});
+
+test('bootstrap, navigation, auth and settings continue to call the dispatcher contract',()=>{
+  assert.match(bootstrap,/if\s*\(\s*state\.account\.registered\s*\)\s*render\(\)/,'authenticated bootstrap must render the active screen');
+  assert.match(navigation,/activePage\s*=\s*button\.dataset\.page;\s*render\(\)/,'navigation must redraw the selected page');
+  assert.match(auth,/render\(\)/,'auth transitions must retain their render handoff');
+  assert.match(settings,/render\(\)/,'settings mutations must retain their render handoff');
+  assert.match(arise,/render\(\)/,'canonical navigation actions must retain their render handoff');
+});
