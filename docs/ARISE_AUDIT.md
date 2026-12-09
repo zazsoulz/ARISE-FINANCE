@@ -1,6 +1,6 @@
 # ARISE FINANCE — Current Implementation Gap Audit
 
-Basis: `docs/ARISE_SPEC.md` vs `main` at `1a479507cf1d74168d3fa7306ecb5c3dd4166ff7` (2026-12-06).
+Basis: `docs/ARISE_SPEC.md` vs `main` at `b2cd81313d143d9d4db0484dfdd3b5b49dc1a802` (2026-12-09).
 
 Legend: ✅ substantially present; 🟡 partial / requires hardening; ❌ absent.
 
