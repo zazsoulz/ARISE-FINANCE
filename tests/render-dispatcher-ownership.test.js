@@ -31,12 +31,12 @@ test('compatibility dispatcher remains explicit while screen renderers have exte
 });
 
 test('Expenses renderer has one canonical external owner while dispatcher mapping remains compatible',()=>{
-  assert.doesNotMatch(shell,/function\\s+renderExpenses\\s*\\(/,'app-shell.html must not own renderExpenses');
-  assert.match(shell,/expenses:\\s*renderExpenses\\b/,'dispatcher must retain the Expenses compatibility mapping');
-  assert.match(expensesUi,/function\\s+renderExpenses\\s*\\(/,'expenses-ui.js must own renderExpenses');
-  assert.match(expensesUi,/root\\.renderExpenses\\s*=\\s*renderExpenses/,'expenses-ui.js must publish renderExpenses');
-  assert.doesNotMatch(arise,/root\\.renderExpenses\\s*=/,'arise-v3.js must not claim renderExpenses');
-  assert.doesNotMatch(product,/root\\.renderExpenses\\s*=|wrap\\(renderExpenses/,'product-ui.js must not replace renderExpenses');
+  assert.doesNotMatch(shell,/function\s+renderExpenses\s*\(/,'app-shell.html must not own renderExpenses');
+  assert.match(shell,/expenses:\s*renderExpenses\b/,'dispatcher must retain the Expenses compatibility mapping');
+  assert.match(expensesUi,/function\s+renderExpenses\s*\(/,'expenses-ui.js must own renderExpenses');
+  assert.match(expensesUi,/root\.renderExpenses\s*=\s*renderExpenses/,'expenses-ui.js must publish renderExpenses');
+  assert.doesNotMatch(arise,/root\.renderExpenses\s*=/,'arise-v3.js must not claim renderExpenses');
+  assert.doesNotMatch(product,/root\.renderExpenses\s*=|wrap\(renderExpenses/,'product-ui.js must not replace renderExpenses');
 });
 
 test('each extracted canonical screen renderer has an explicit module provider',()=>{
@@ -69,11 +69,11 @@ test('bootstrap, navigation, auth and settings continue to call the dispatcher c
 });
 
 test('Expenses renderer is externally owned and loaded before bootstrap',()=>{
-  assert.doesNotMatch(shell,/function\\s+renderExpenses\\s*\\(/,'app-shell.html must not own the Expenses renderer');
-  assert.doesNotMatch(shell,/function\\s+expenseRow\\s*\\(/,'app-shell.html must not own the Expenses row renderer');
-  assert.match(expensesUi,/function\\s+renderExpenses\\s*\\(/,'expenses-ui.js must provide the page renderer');
-  assert.match(expensesUi,/function\\s+expenseRow\\s*\\(/,'expenses-ui.js must provide the row renderer');
-  assert.match(expensesUi,/root\\.renderExpenses\\s*=\\s*renderExpenses/,'external renderer must publish the compatibility provider');
-  assert.match(shell,/expenses:\\s*renderExpenses\\b/,'dispatcher mapping must remain unchanged');
+  assert.doesNotMatch(shell,/function\s+renderExpenses\s*\(/,'app-shell.html must not own the Expenses renderer');
+  assert.doesNotMatch(shell,/function\s+expenseRow\s*\(/,'app-shell.html must not own the Expenses row renderer');
+  assert.match(expensesUi,/function\s+renderExpenses\s*\(/,'expenses-ui.js must provide the page renderer');
+  assert.match(expensesUi,/function\s+expenseRow\s*\(/,'expenses-ui.js must provide the row renderer');
+  assert.match(expensesUi,/root\.renderExpenses\s*=\s*renderExpenses/,'external renderer must publish the compatibility provider');
+  assert.match(shell,/expenses:\s*renderExpenses\b/,'dispatcher mapping must remain unchanged');
   assert.ok(indexOfSource('expenses-ui.js')<indexOfSource('financial-bootstrap.js'),'Expenses provider must load before bootstrap');
 });
