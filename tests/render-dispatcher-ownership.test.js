@@ -11,6 +11,7 @@ const arise=read('arise-v3.js');
 const analytics=read('analytics-ui.js');
 const settings=read('settings-ui.js');
 const product=read('product-ui.js');
+const expensesUi=read('expenses-ui.js');
 const auth=read('auth-ui.js');
 
 const indexOfSource=source=>loader.indexOf(`./${source}`);
@@ -64,4 +65,14 @@ test('bootstrap, navigation, auth and settings continue to call the dispatcher c
   assert.match(auth,/render\(\)/,'auth transitions must retain their render handoff');
   assert.match(settings,/render\(\)/,'settings mutations must retain their render handoff');
   assert.match(arise,/render\(\)/,'canonical navigation actions must retain their render handoff');
+});
+
+test('Expenses renderer is externally owned and loaded before bootstrap',()=>{
+  assert.doesNotMatch(shell,/function\\s+renderExpenses\\s*\\(/,'app-shell.html must not own the Expenses renderer');
+  assert.doesNotMatch(shell,/function\\s+expenseRow\\s*\\(/,'app-shell.html must not own the Expenses row renderer');
+  assert.match(expensesUi,/function\\s+renderExpenses\\s*\\(/,'expenses-ui.js must provide the page renderer');
+  assert.match(expensesUi,/function\\s+expenseRow\\s*\\(/,'expenses-ui.js must provide the row renderer');
+  assert.match(expensesUi,/root\\.renderExpenses\\s*=\\s*renderExpenses/,'external renderer must publish the compatibility provider');
+  assert.match(shell,/expenses:\\s*renderExpenses\\b/,'dispatcher mapping must remain unchanged');
+  assert.ok(indexOfSource('expenses-ui.js')<indexOfSource('financial-bootstrap.js'),'Expenses provider must load before bootstrap');
 });
