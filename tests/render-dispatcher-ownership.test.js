@@ -30,12 +30,13 @@ test('compatibility dispatcher remains explicit while screen renderers have exte
   assert.match(shell,/bindNav\(\)/,'dispatcher must bind the canonical navigation helper');
 });
 
-test('expenses renderer remains explicitly shell-owned until its extraction is implemented',()=>{
-  const definitions=[...shell.matchAll(/function\s+renderExpenses\s*\(/g)];
-  assert.equal(definitions.length,1,'app-shell.html must own exactly one renderExpenses implementation');
-  assert.match(shell,/expenses:\s*renderExpenses\b/,'expenses page must map to the shell-owned renderer');
-  assert.doesNotMatch(arise,/root\.renderExpenses\s*=/,'arise-v3.js must not silently claim the expenses renderer');
-  assert.doesNotMatch(product,/root\.renderExpenses\s*=|wrap\(renderExpenses/,'product-ui.js must not silently replace the expenses renderer');
+test('Expenses renderer has one canonical external owner while dispatcher mapping remains compatible',()=>{
+  assert.doesNotMatch(shell,/function\\s+renderExpenses\\s*\\(/,'app-shell.html must not own renderExpenses');
+  assert.match(shell,/expenses:\\s*renderExpenses\\b/,'dispatcher must retain the Expenses compatibility mapping');
+  assert.match(expensesUi,/function\\s+renderExpenses\\s*\\(/,'expenses-ui.js must own renderExpenses');
+  assert.match(expensesUi,/root\\.renderExpenses\\s*=\\s*renderExpenses/,'expenses-ui.js must publish renderExpenses');
+  assert.doesNotMatch(arise,/root\\.renderExpenses\\s*=/,'arise-v3.js must not claim renderExpenses');
+  assert.doesNotMatch(product,/root\\.renderExpenses\\s*=|wrap\\(renderExpenses/,'product-ui.js must not replace renderExpenses');
 });
 
 test('each extracted canonical screen renderer has an explicit module provider',()=>{
