@@ -77,3 +77,28 @@ test('Expenses renderer is externally owned and loaded before bootstrap',()=>{
   assert.match(shell,/expenses:\s*renderExpenses\b/,'dispatcher mapping must remain unchanged');
   assert.ok(indexOfSource('expenses-ui.js')<indexOfSource('financial-bootstrap.js'),'Expenses provider must load before bootstrap');
 });
+
+test('legacy render dispatcher preserves mount, route fallback and post-render binding order',()=>{
+  const match=shell.match(/function\s+render\s*\(\s*\)\s*\{([\s\S]*?)\n\}/);
+  assert.ok(match,'global render dispatcher must remain available as the compatibility entry point');
+  const body=match[1];
+  const mount=body.indexOf('root.innerHTML');
+  const nav=body.indexOf('bindNav()');
+  const pageMap=body.indexOf('const pages');
+  const selection=body.indexOf('pages[activePage]');
+  const invoke=body.indexOf('renderer()');
+  const deleteBinding=body.indexOf('bindTransactionDeletes()');
+  for(const [name,index] of Object.entries({mount,nav,pageMap,selection,invoke,deleteBinding})){
+    assert.ok(index>=0,'dispatcher is missing required step: '+name);
+  }
+  assert.ok(mount<nav,'root shell must be mounted before navigation binding');
+  assert.ok(nav<pageMap,'navigation must be bound before resolving the page renderer');
+  assert.ok(pageMap<selection,'page map must exist before active-page lookup');
+  assert.ok(selection<invoke,'resolved renderer must be invoked');
+  assert.ok(invoke<deleteBinding,'transaction delete handlers must bind after page content is rendered');
+  const pageMapSource=body.slice(pageMap,body.indexOf('};',pageMap)+2);
+  for(const page of ['home','income','expenses','goals','history','analytics','settings']){
+    assert.ok(new RegExp('\\b'+page+':\\s*render[A-Za-z]+\\b').test(pageMapSource),'page map must preserve route: '+page);
+  }
+  assert.match(body,/pages\[activePage\]\s*\|\|\s*renderHome/,'unknown routes must fall back to Home');
+});
