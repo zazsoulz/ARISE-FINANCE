@@ -102,3 +102,55 @@ test('legacy render dispatcher preserves mount, route fallback and post-render b
   }
   assert.match(body,/pages\[activePage\]\s*\|\|\s*renderHome/,'unknown routes must fall back to Home');
 });
+
+
+test('dynamic shell loader preserves the canonical financial and initialization boundaries',()=>{
+  const financialMarker='/* =========================================================\\n   FINANCIAL ENGINE\\n========================================================= */';
+  const uiMarker='/* =========================================================\\n   UI\\n========================================================= */';
+  const initMarker='/* =========================================================\\n   INITIALIZATION\\n========================================================= */';
+  const financialBoundary=loader.indexOf(financialMarker);
+  const uiBoundary=loader.indexOf(uiMarker);
+  const initBoundary=loader.indexOf(initMarker);
+  assert.ok(financialBoundary>=0,'loader must locate the legacy financial-engine boundary');
+  assert.ok(uiBoundary>financialBoundary,'UI boundary must follow the financial-engine boundary');
+  assert.ok(initBoundary>uiBoundary,'initialization boundary must follow UI providers');
+  assert.match(loader,/__ARISE_LEGACY_FINANCIAL_STRIPPED__=true/,'loader must mark the legacy financial engine as stripped');
+  assert.match(loader,/Initialization is deferred until the financial runtime is loaded/,'shell initialization must be removed before runtime injection');
+});
+
+test('dynamic loader injects classic runtime scripts in dependency order before bootstrap',()=>{
+  const runtimeStart=loader.indexOf('const runtime=');
+  const runtimeEnd=loader.indexOf(';',loader.indexOf('financial-bootstrap.js',runtimeStart));
+  assert.ok(runtimeStart>=0,'dynamic runtime manifest must exist');
+  assert.ok(runtimeEnd>runtimeStart,'runtime manifest must terminate after financial bootstrap');
+  const manifest=loader.slice(runtimeStart,runtimeEnd);
+  const ordered=[
+    'currency-engine.js',
+    'financial-core.js',
+    'financial-runtime.js',
+    'navigation-compat.js',
+    'arise-v3.js',
+    'analytics-ui.js',
+    'settings-ui.js',
+    'product-ui.js',
+    'expenses-ui.js',
+    'financial-bootstrap.js'
+  ];
+  const positions=ordered.map(source=>manifest.indexOf(source));
+  for(let i=0;i<ordered.length;i++){
+    assert.ok(positions[i]>=0,manifest+' must include '+ordered[i]);
+    if(i>0)assert.ok(positions[i]>positions[i-1],ordered[i]+' must follow its runtime dependencies');
+  }
+  assert.match(manifest,/scriptOpen\+" src=/,'runtime manifest must inject ordinary script elements');
+  assert.doesNotMatch(manifest,/type=\\?["']module/,'runtime scripts must retain classic-script semantics');
+  assert.match(loader,/document\.open\(\);document\.write\(html\);document\.close\(\)/,'the transformed document must be committed through the existing document-write path');
+});
+
+test('dynamic loader keeps financial bootstrap last and does not execute shell initialization twice',()=>{
+  const runtimeStart=loader.indexOf('const runtime=');
+  const runtimeEnd=loader.indexOf(';',loader.indexOf('financial-bootstrap.js',runtimeStart));
+  const manifest=loader.slice(runtimeStart,runtimeEnd);
+  assert.ok(manifest.lastIndexOf('financial-bootstrap.js')>manifest.lastIndexOf('expenses-ui.js'),'bootstrap must load after every UI provider');
+  assert.match(loader,/html\.slice\(0,initStart\)[\s\S]*html\.slice\(scriptEnd\)/,'original inline initialization block must be removed from the transformed shell');
+  assert.match(loader,/Initialization is deferred until the financial runtime is loaded/,'initialization must be owned by the external bootstrap');
+});
