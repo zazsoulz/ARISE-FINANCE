@@ -60,3 +60,28 @@ test("standalone preview boots offline into the canonical auth screen",async()=>
   assert.notEqual(dom.window.document.documentElement.style.visibility,"hidden");
   dom.window.close();
 });
+
+
+test("transformed standalone shell exposes renderer globals before the app is used",async()=>{
+  const {html}=buildStandalone();
+  const offlineHtml=html.replace(/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@2"><\/script>/,"");
+  const virtualConsole=new VirtualConsole();
+  const jsdomErrors=[];
+  virtualConsole.on("jsdomError",error=>jsdomErrors.push(error));
+  const dom=new JSDOM(offlineHtml,{
+    url:"https://arise.local/",
+    runScripts:"dangerously",
+    pretendToBeVisual:true,
+    virtualConsole,
+    beforeParse(window){window.alert=()=>{};window.confirm=()=>{};}
+  });
+  await new Promise(resolve=>dom.window.setTimeout(resolve,30));
+  const {window}=dom;
+  for(const name of ["render","renderAuth","renderTopbar","renderNav","renderHome","renderIncome","renderExpenses","renderGoals","renderHistory","renderAnalytics","renderSettings"]){
+    assert.equal(typeof window[name],"function",name+" must be callable after transformed standalone startup");
+  }
+  assert.equal(window.__ARISE_LEGACY_FINANCIAL_STRIPPED__,true);
+  assert.ok(window.document.getElementById("authSubmit"),"auth entry point must be mounted");
+  assert.deepEqual(jsdomErrors.map(error=>error.message),[]);
+  dom.window.close();
+});
