@@ -93,7 +93,7 @@ test("all renderer providers are available at the exact financial bootstrap boun
   const probe='window.__ARISE_RENDERERS_AT_BOOTSTRAP__=["render","renderAuth","renderTopbar","renderNav","renderHome","renderIncome","renderExpenses","renderGoals","renderHistory","renderAnalytics","renderSettings"].filter(name=>typeof window[name]==="function");\n';
   assert.equal(html.includes(bootstrapTag),true,"financial bootstrap script must be present in standalone output");
   const instrumentedHtml=html.replace(bootstrapTag,bootstrapTag+probe);
-  const offlineHtml=instrumentedHtml.replace(/<script src="https:\\/\\/cdn\\.jsdelivr\\.net\\/npm\\/@supabase\\/supabase-js@2"><\\/script>/,"");
+  const offlineHtml=instrumentedHtml.replace('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>',"");
   const virtualConsole=new VirtualConsole();
   const jsdomErrors=[];
   virtualConsole.on("jsdomError",error=>jsdomErrors.push(error));
