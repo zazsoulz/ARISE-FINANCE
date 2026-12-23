@@ -90,7 +90,7 @@ test("transformed standalone shell exposes renderer globals before the app is us
 test("all renderer providers are available at the exact financial bootstrap boundary",async()=>{
   const {html}=buildStandalone();
   const bootstrapTag='<script data-arise-source="financial-bootstrap.js">';
-  const probe='window.__ARISE_RENDERERS_AT_BOOTSTRAP__=["render","renderAuth","renderTopbar","renderNav","renderHome","renderIncome","renderExpenses","renderGoals","renderHistory","renderAnalytics","renderSettings"].filter(name=>typeof window[name]==="function");\\n';
+  const probe='window.__ARISE_RENDERERS_AT_BOOTSTRAP__=["render","renderAuth","renderTopbar","renderNav","renderHome","renderIncome","renderExpenses","renderGoals","renderHistory","renderAnalytics","renderSettings"].filter(name=>typeof window[name]==="function");\n';
   assert.equal(html.includes(bootstrapTag),true,"financial bootstrap script must be present in standalone output");
   const instrumentedHtml=html.replace(bootstrapTag,bootstrapTag+probe);
   const offlineHtml=instrumentedHtml.replace(/<script src="https:\\/\\/cdn\\.jsdelivr\\.net\\/npm\\/@supabase\\/supabase-js@2"><\\/script>/,"");
