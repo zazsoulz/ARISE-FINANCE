@@ -61,7 +61,6 @@ test("standalone preview boots offline into the canonical auth screen",async()=>
   dom.window.close();
 });
 
-
 test("transformed standalone shell exposes renderer globals before the app is used",async()=>{
   const {html}=buildStandalone();
   const offlineHtml=html.replace(/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@2"><\/script>/,"");
@@ -86,7 +85,6 @@ test("transformed standalone shell exposes renderer globals before the app is us
   dom.window.close();
 });
 
-
 test("all renderer providers are available at the exact financial bootstrap boundary",async()=>{
   const {html}=buildStandalone();
   const bootstrapTag='<script data-arise-source="financial-bootstrap.js">';
@@ -106,7 +104,7 @@ test("all renderer providers are available at the exact financial bootstrap boun
   });
   await new Promise(resolve=>dom.window.setTimeout(resolve,30));
   const expected=["render","renderAuth","renderTopbar","renderNav","renderHome","renderIncome","renderExpenses","renderGoals","renderHistory","renderAnalytics","renderSettings"];
-  assert.deepEqual(dom.window.__ARISE_RENDERERS_AT_BOOTSTRAP__,expected,"every renderer must exist before financial-bootstrap.js executes");
+  assert.deepEqual(Array.from(dom.window.__ARISE_RENDERERS_AT_BOOTSTRAP__||[]),expected,"every renderer must exist before financial-bootstrap.js executes");
   assert.deepEqual(jsdomErrors.map(error=>error.message),[]);
   dom.window.close();
 });
