@@ -61,7 +61,6 @@ test("standalone preview boots offline into the canonical auth screen",async()=>
   dom.window.close();
 });
 
-
 test("transformed standalone shell exposes renderer globals before the app is used",async()=>{
   const {html}=buildStandalone();
   const offlineHtml=html.replace(/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@2"><\/script>/,"");
@@ -82,6 +81,30 @@ test("transformed standalone shell exposes renderer globals before the app is us
   }
   assert.equal(window.__ARISE_LEGACY_FINANCIAL_STRIPPED__,true);
   assert.ok(window.document.getElementById("authSubmit"),"auth entry point must be mounted");
+  assert.deepEqual(jsdomErrors.map(error=>error.message),[]);
+  dom.window.close();
+});
+
+test("all renderer providers are available at the exact financial bootstrap boundary",async()=>{
+  const {html}=buildStandalone();
+  const bootstrapTag='<script data-arise-source="financial-bootstrap.js">';
+  const probe='window.__ARISE_RENDERERS_AT_BOOTSTRAP__=["render","renderAuth","renderTopbar","renderNav","renderHome","renderIncome","renderExpenses","renderGoals","renderHistory","renderAnalytics","renderSettings"].filter(name=>typeof window[name]==="function");\n';
+  assert.equal(html.includes(bootstrapTag),true,"financial bootstrap script must be present in standalone output");
+  const instrumentedHtml=html.replace(bootstrapTag,bootstrapTag+probe);
+  const offlineHtml=instrumentedHtml.replace('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>',"");
+  const virtualConsole=new VirtualConsole();
+  const jsdomErrors=[];
+  virtualConsole.on("jsdomError",error=>jsdomErrors.push(error));
+  const dom=new JSDOM(offlineHtml,{
+    url:"https://arise.local/",
+    runScripts:"dangerously",
+    pretendToBeVisual:true,
+    virtualConsole,
+    beforeParse(window){window.alert=()=>{};window.confirm=()=>{};}
+  });
+  await new Promise(resolve=>dom.window.setTimeout(resolve,30));
+  const expected=["render","renderAuth","renderTopbar","renderNav","renderHome","renderIncome","renderExpenses","renderGoals","renderHistory","renderAnalytics","renderSettings"];
+  assert.deepEqual(Array.from(dom.window.__ARISE_RENDERERS_AT_BOOTSTRAP__||[]),expected,"every renderer must exist before financial-bootstrap.js executes");
   assert.deepEqual(jsdomErrors.map(error=>error.message),[]);
   dom.window.close();
 });
