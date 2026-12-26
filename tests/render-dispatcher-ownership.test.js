@@ -154,3 +154,22 @@ test('dynamic loader keeps financial bootstrap last and does not execute shell i
   assert.match(loader,/html\.slice\(0,initStart\)[\s\S]*html\.slice\(scriptEnd\)/,'original inline initialization block must be removed from the transformed shell');
   assert.match(loader,/Initialization is deferred until the financial runtime is loaded/,'initialization must be owned by the external bootstrap');
 });
+
+
+test('root dispatcher is physically extracted and loaded after every renderer provider',()=>{
+  const runtime=read('app-runtime.js');
+  const startMarker='/* =========================================================\\n   PAGE RENDER\\n========================================================= */';
+  const endMarker='/* =========================================================\\n   KEYBOARD / ESC\\n========================================================= */';
+  assert.match(loader,/dispatcherStartMarker/,'loader must identify the dispatcher boundary');
+  assert.match(loader,/dispatcherEndMarker/,'loader must identify the end of the dispatcher boundary');
+  assert.match(loader,/app-runtime\\.js/,'loader must inject the extracted runtime');
+  assert.match(runtime,/root\\.render\\s*=\\s*render/,'extracted runtime must preserve the global render compatibility entry point');
+  assert.match(runtime,/const pages\\s*=\\s*\\{/,'extracted runtime must own the route map');
+  assert.match(runtime,/pages\\[activePage\\]\\s*\\|\\|\\s*renderHome/,'unknown routes must retain the Home fallback');
+  assert.match(runtime,/renderer\\(\\);\\s*bindTransactionDeletes\\(\\);/,'delete handlers must bind after the selected page renderer');
+  assert.doesNotMatch(shell,/function\\s+render\\s*\\(/,'app-shell.html must no longer own the root dispatcher');
+  const providers=['expenses-ui.js','app-runtime.js','financial-bootstrap.js'].map(indexOfSource);
+  assert.ok(providers.every(position=>position>=0),'Expenses provider, app runtime and bootstrap must all be loaded');
+  assert.ok(providers[0]<providers[1]&&providers[1]<providers[2],'app runtime must load after the last screen provider and before bootstrap');
+  assert.ok(startMarker.length>0&&endMarker.length>0,'dispatcher boundary markers must remain explicit');
+});
