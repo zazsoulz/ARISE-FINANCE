@@ -35,10 +35,22 @@ html,body{margin:0;min-height:100%;background:#080b0f;color:#f0f2f3;font-family:
     const initMarker=`/* =========================================================\n   INITIALIZATION\n========================================================= */`;
     const financialStart=html.indexOf(financialMarker),uiStart=html.indexOf(uiMarker);
     if(financialStart<0||uiStart<0||uiStart<=financialStart)throw new Error("ARISE shell financial boundary not found.");
-    html=html.slice(0,financialStart)+`/* Financial state and calculations are provided by the external ARISE runtime. */\nglobalThis.__ARISE_LEGACY_FINANCIAL_STRIPPED__=true;\n\n`+html.slice(uiStart);
+    html=html.slice(0,financialStart)+`/* Financial state and calculations are provided by the external ARISE runtime. */
+globalThis.__ARISE_LEGACY_FINANCIAL_STRIPPED__=true;
+
+`+html.slice(uiStart);
+    const dispatcherStartMarker="/* =========================================================\n   PAGE RENDER\n========================================================= */";
+    const dispatcherEndMarker="/* =========================================================\n   KEYBOARD / ESC\n========================================================= */";
+    const dispatcherStart=html.indexOf(dispatcherStartMarker),dispatcherEnd=html.indexOf(dispatcherEndMarker);
+    if(dispatcherStart<0||dispatcherEnd<=dispatcherStart)throw new Error("ARISE shell page-dispatch boundary not found.");
+    html=html.slice(0,dispatcherStart)+`/* Root mount and page dispatch are provided by app-runtime.js. */
+
+`+html.slice(dispatcherEnd);
     const scriptCloseTag="</scr"+"ipt>",initStart=html.indexOf(initMarker),scriptEnd=html.lastIndexOf(scriptCloseTag);
     if(initStart<0||scriptEnd<0||scriptEnd<=initStart)throw new Error("ARISE shell initialization boundary not found.");
-    html=html.slice(0,initStart)+`/* Initialization is deferred until the financial runtime is loaded. */\n\n`+html.slice(scriptEnd);
+    html=html.slice(0,initStart)+`/* Initialization is deferred until the financial runtime is loaded. */
+
+`+html.slice(scriptEnd);
     const scriptOpen="<scr"+"ipt",scriptClose=scriptCloseTag;
     const runtime=
       scriptOpen+" src=\"./currency-engine.js\">"+scriptClose+
@@ -87,6 +99,7 @@ html,body{margin:0;min-height:100%;background:#080b0f;color:#f0f2f3;font-family:
       scriptOpen+" src=\"./goal-lifecycle-ui.js\">"+scriptClose+
       scriptOpen+" src=\"./runtime-integrity.js\">"+scriptClose+
       scriptOpen+" src=\"./expenses-ui.js\">"+scriptClose+
+      scriptOpen+" src=\"./app-runtime.js\">"+scriptClose+
       scriptOpen+" src=\"./financial-bootstrap.js\">"+scriptClose;
     const bootHide='<style id="arise-boot-hide">html{visibility:hidden}</style>',themeLinks='<link rel="stylesheet" href="./arise-v3.css"><link rel="stylesheet" href="./analytics-ui.css"><link rel="stylesheet" href="./product-ui.css">';
     if(/<\/head>/i.test(html))html=html.replace(/<\/head>/i,themeLinks+bootHide+"</head>");else html=themeLinks+bootHide+html;
