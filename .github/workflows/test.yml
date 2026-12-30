@@ -66,6 +66,7 @@ jobs:
           node --check settings-ui.js
           node --check onboarding.js
           node --check runtime-integrity.js
+          node --check app-runtime.js
           node --check financial-bootstrap.js
           node --check scripts/beta-supabase-preflight.js
           node --check scripts/build-standalone-preview.js
