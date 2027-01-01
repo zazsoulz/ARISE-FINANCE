@@ -6,8 +6,8 @@ const shell = fs.readFileSync("app-shell.html", "utf8");
 const loader = fs.readFileSync("index.html", "utf8");
 const runtime = fs.readFileSync("app-runtime.js", "utf8");
 
-const startMarker = "/* =========================================================\\n   PAGE RENDER\\n========================================================= */";
-const endMarker = "/* =========================================================\\n   KEYBOARD / ESC\\n========================================================= */";
+const startMarker = "/* =========================================================\n   PAGE RENDER\n========================================================= */";
+const endMarker = "/* =========================================================\n   KEYBOARD / ESC\n========================================================= */";
 
 function stripDispatcher(source) {
   const start = source.indexOf(startMarker);
@@ -15,7 +15,7 @@ function stripDispatcher(source) {
   assert.ok(start >= 0, "legacy page-dispatch start boundary is missing");
   assert.ok(end > start, "legacy page-dispatch end boundary is missing");
   return source.slice(0, start) +
-    "/* Root mount and page dispatch are provided by app-runtime.js. */\\n\\n" +
+    "/* Root mount and page dispatch are provided by app-runtime.js. */\n\n" +
     source.slice(end);
 }
 
