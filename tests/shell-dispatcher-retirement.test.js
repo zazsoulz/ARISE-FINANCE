@@ -30,13 +30,13 @@ test("production loader removes the complete legacy dispatcher block before docu
   assert.ok(loader.includes("const dispatcherEndMarker=" + JSON.stringify(endMarker)));
   const effectiveShell = stripDispatcher(shell);
   assert.doesNotMatch(effectiveShell, /function\s+render\s*\(/);
-  assert.ok(loader.indexOf("./navigation-compat.js") < loader.indexOf("./app-runtime.js"), "navigation compatibility provider must load before the dispatcher");
+  assert.ok(loader.lastIndexOf("./navigation-compat.js") < loader.lastIndexOf("./app-runtime.js"), "navigation compatibility provider must load before the dispatcher");
   assert.ok(effectiveShell.includes("KEYBOARD / ESC"), "keyboard and Escape handling must remain after dispatcher removal");
 });
 
 test("canonical runtime loads after UI providers and before financial bootstrap", () => {
-  const runtimeIndex = loader.indexOf("./app-runtime.js");
-  const bootstrapIndex = loader.indexOf("./financial-bootstrap.js");
+  const runtimeIndex = loader.lastIndexOf("./app-runtime.js");
+  const bootstrapIndex = loader.lastIndexOf("./financial-bootstrap.js");
   assert.ok(runtimeIndex >= 0, "app-runtime.js is missing from the production runtime manifest");
   assert.ok(bootstrapIndex > runtimeIndex, "financial bootstrap must execute after app-runtime.js");
   assert.ok(runtime.includes("root.render = render"), "canonical runtime must publish the render entry point");
