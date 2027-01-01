@@ -30,7 +30,7 @@ test("production loader removes the complete legacy dispatcher block before docu
   assert.ok(loader.includes("const dispatcherEndMarker=" + JSON.stringify(endMarker)));
   const effectiveShell = stripDispatcher(shell);
   assert.doesNotMatch(effectiveShell, /function\s+render\s*\(/);
-  assert.match(effectiveShell, /function\s+bindNav\s*\(/, "navigation binding must remain outside the retired dispatcher");
+  assert.ok(loader.indexOf("./navigation-compat.js") < loader.indexOf("./app-runtime.js"), "navigation compatibility provider must load before the dispatcher");
   assert.ok(effectiveShell.includes("KEYBOARD / ESC"), "keyboard and Escape handling must remain after dispatcher removal");
 });
 
