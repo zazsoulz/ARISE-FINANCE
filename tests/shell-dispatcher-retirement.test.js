@@ -22,22 +22,22 @@ function stripDispatcher(source) {
 test("legacy shell dispatcher is still present only as an explicit retirement candidate", () => {
   assert.ok(shell.includes(startMarker), "expected the historical PAGE RENDER block to remain traceable");
   assert.ok(shell.includes(endMarker), "expected the keyboard boundary to remain traceable");
-  assert.match(shell, /function\\s+render\\s*\\(/, "legacy dispatcher source unexpectedly changed; re-trace before cleanup");
+  assert.match(shell, /function\s+render\s*\(/, "legacy dispatcher source unexpectedly changed; re-trace before cleanup");
 });
 
 test("production loader removes the complete legacy dispatcher block before document execution", () => {
   assert.ok(loader.includes("const dispatcherStartMarker=" + JSON.stringify(startMarker)));
   assert.ok(loader.includes("const dispatcherEndMarker=" + JSON.stringify(endMarker)));
   const effectiveShell = stripDispatcher(shell);
-  assert.doesNotMatch(effectiveShell, /function\\s+render\\s*\\(/);
-  assert.match(effectiveShell, /function\\s+bindNav\\s*\\(/, "navigation binding must remain outside the retired dispatcher");
-  assert.match(effectiveShell, /KEYBOARD \\/ ESC/, "keyboard and Escape handling must remain after dispatcher removal");
+  assert.doesNotMatch(effectiveShell, /function\s+render\s*\(/);
+  assert.match(effectiveShell, /function\s+bindNav\s*\(/, "navigation binding must remain outside the retired dispatcher");
+  assert.ok(effectiveShell.includes("KEYBOARD / ESC"), "keyboard and Escape handling must remain after dispatcher removal");
 });
 
 test("canonical runtime loads after UI providers and before financial bootstrap", () => {
-  const runtimeIndex = loader.indexOf('src=\\"./app-runtime.js\\"');
-  const bootstrapIndex = loader.indexOf('src=\\"./financial-bootstrap.js\\"');
+  const runtimeIndex = loader.indexOf("./app-runtime.js");
+  const bootstrapIndex = loader.indexOf("./financial-bootstrap.js");
   assert.ok(runtimeIndex >= 0, "app-runtime.js is missing from the production runtime manifest");
   assert.ok(bootstrapIndex > runtimeIndex, "financial bootstrap must execute after app-runtime.js");
-  assert.match(runtime, /root\\.render\\s*=\\s*render/);
+  assert.ok(runtime.includes("root.render = render"), "canonical runtime must publish the render entry point");
 });
